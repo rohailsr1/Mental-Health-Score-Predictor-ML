@@ -1,9 +1,15 @@
 import joblib
+from pathlib import Path
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 import pandas as pd 
 from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
 
 model = joblib.load('Mental_Health_Model.pkl')
 
@@ -16,6 +22,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 class StudentData(BaseModel):
     age                       : int = Field(..., ge = 10, le = 100)
@@ -39,9 +47,9 @@ class PredictionResponse(BaseModel):
 
 
 # Request body is the data we send to the model for prediction
-@app.get('/')
-def greet():
-    return{"Welcome to this project"}
+@app.get("/")
+def serve_frontend():
+    return FileResponse(STATIC_DIR / "index.html")
 
 top_countries = ['Other', 'India', 'USA', 'Canada', 'Australia', 'UK', 'Germany', 'Mexico', 'Turkey', 'France']
 
